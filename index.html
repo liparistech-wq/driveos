@@ -20,43 +20,47 @@
     overflow:hidden; }
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right)
                  env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  #app { height:100%; display:grid; grid-template-columns: 1fr 1.25fr; gap:16px; padding:20px; }
+  #app { height:100%; display:grid; grid-template-columns: 1.05fr 1.3fr; gap:16px; padding:20px; }
   .card { background:#111418; border:1px solid #23282f; border-radius:24px; padding:22px; }
-  #left { display:flex; flex-direction:column; justify-content:space-between; }
+  #left { display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
   .brand { letter-spacing:.35em; font-size:15px; color:#8b949e; font-weight:600; }
   .brand b { color:#e82127; }
-  #clock { font-size:16vh; line-height:.95; font-weight:200; letter-spacing:-.02em; }
-  #date { font-size:25px; color:#c9d1d9; margin-top:6px; }
-  #weather { display:flex; align-items:baseline; gap:16px; cursor:pointer; }
-  #temp { font-size:58px; font-weight:300; }
-  #wdesc { font-size:21px; color:#8b949e; }
-  #status { display:flex; justify-content:space-between; align-items:center;
-    border-top:1px solid #23282f; padding-top:16px; }
-  #speed { font-size:50px; font-weight:300; }
-  #speed small { font-size:19px; color:#8b949e; }
-  .pill { font-size:16px; color:#8b949e; text-align:right; line-height:1.5; }
+  #clock { font-size:12.5vh; line-height:.95; font-weight:200; letter-spacing:-.02em; }
+  #date { font-size:24px; color:#c9d1d9; margin-top:4px; }
   .label { font-size:14px; letter-spacing:.28em; color:#8b949e; font-weight:600; }
-  #right { display:grid; grid-template-rows: 1.05fr .95fr 1fr; gap:16px; min-height:0; }
+  #weather { border-top:1px solid #23282f; padding-top:14px; cursor:pointer; }
+  #w-now { display:flex; align-items:baseline; gap:16px; }
+  #temp { font-size:64px; font-weight:300; line-height:1; }
+  #wdesc { font-size:21px; color:#c9d1d9; }
+  #w-meta { font-size:16px; color:#8b949e; margin-top:6px; }
+  #forecast { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px; }
+  .fc { background:#0d1117; border:1px solid #23282f; border-radius:14px;
+    padding:10px 6px; text-align:center; }
+  .fc .d { font-size:15px; color:#8b949e; }
+  .fc .c { font-size:16px; margin:4px 0; }
+  .fc .t { font-size:17px; font-weight:500; }
+  .fc .t span { color:#8b949e; font-weight:400; }
+  #status { display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid #23282f; padding-top:14px; }
+  #speed { font-size:86px; font-weight:200; line-height:1; }
+  #speed small { font-size:22px; color:#8b949e; }
+  .pill { font-size:16px; color:#8b949e; text-align:right; line-height:1.55; }
+  #right { display:grid; grid-template-rows: .9fr 1fr 1fr; gap:16px; min-height:0; }
   button.tile { border:1px solid #23282f; border-radius:24px; background:#111418; color:#fff;
-    text-align:left; padding:20px 22px; cursor:pointer; font-family:inherit; width:100%; }
+    text-align:left; padding:20px 22px; cursor:pointer; font-family:inherit; width:100%; height:100%; }
   button.tile:active { background:#1b2129; }
-  .tile .big { font-size:42px; font-weight:500; margin-top:6px; }
-  .tile .sub { font-size:18px; color:#8b949e; margin-top:4px; }
-  #nav { background:linear-gradient(135deg,#151a21,#0d1117); }
-  #nav .big { font-size:52px; }
+  .tile .big { font-size:31px; font-weight:500; margin-top:8px; }
+  .tile .sub { font-size:17px; color:#8b949e; margin-top:5px; }
   .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; min-height:0; }
   .row4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; min-height:0; }
-  .dest .big { font-size:30px; }
-  .dest .sub { font-size:16px; }
-  .app .big { font-size:27px; }
-  .app .sub { font-size:15px; }
+  .row4 .big { font-size:27px; }
   .dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:8px; }
   #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
     background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
     padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
   @media (orientation:portrait) {
     #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; overflow:auto; }
-    #clock { font-size:24vw; }
+    #clock { font-size:22vw; }
     .row4 { grid-template-columns:1fr 1fr; }
   }
 </style>
@@ -69,13 +73,20 @@
       <div id="clock">--:--</div>
       <div id="date">—</div>
     </div>
-    <div id="weather" title="点按修改天气">
-      <div id="temp">--°</div>
-      <div id="wdesc">点按设置天气</div>
+
+    <div id="weather" title="点按刷新天气">
+      <div class="label">WEATHER · 天气</div>
+      <div id="w-now">
+        <div id="temp">--°</div>
+        <div id="wdesc">加载中…</div>
+      </div>
+      <div id="w-meta">联网后自动更新 · 点按刷新</div>
+      <div id="forecast"></div>
     </div>
+
     <div id="status">
       <div>
-        <div class="label">SPEED · 车速</div>
+        <div class="label">SPEED · 当前车速</div>
         <div id="speed">-- <small>km/h</small></div>
       </div>
       <div class="pill">
@@ -87,50 +98,62 @@
   </section>
 
   <section id="right">
-    <button class="tile" id="nav">
-      <div class="label">NAVIGATION · 导航</div>
-      <div class="big">Organic Maps</div>
-      <div class="sub">离线地图 · 点按打开</div>
-    </button>
-
     <div class="row3">
-      <button class="tile dest" id="dest-home">
-        <div class="label">DESTINATION</div>
+      <button class="tile" id="dest-home">
+        <div class="label">DESTINATION · 目的地</div>
         <div class="big">回家</div>
         <div class="sub" id="home-sub">点按设置家庭地址</div>
       </button>
-      <button class="tile dest" id="dest-ottawa">
-        <div class="label">DESTINATION</div>
+      <button class="tile" id="dest-ottawa">
+        <div class="label">DESTINATION · 目的地</div>
         <div class="big">Ottawa 办公室</div>
         <div class="sub">1150 Morrison Dr</div>
       </button>
-      <button class="tile dest" id="dest-montreal">
-        <div class="label">DESTINATION</div>
+      <button class="tile" id="dest-montreal">
+        <div class="label">DESTINATION · 目的地</div>
         <div class="big">Montréal 办公室</div>
         <div class="sub">85 Ste-Catherine O.</div>
       </button>
     </div>
 
     <div class="row4">
-      <button class="tile app" id="app-spotify">
-        <div class="label"><span class="dot" style="background:#1db954"></span>MUSIC</div>
+      <button class="tile" id="app-organic">
+        <div class="label"><span class="dot" style="background:#2ea043"></span>NAVIGATION</div>
+        <div class="big">Organic Maps</div>
+        <div class="sub">离线导航</div>
+      </button>
+      <button class="tile" id="app-gmaps">
+        <div class="label"><span class="dot" style="background:#4285f4"></span>NAVIGATION</div>
+        <div class="big">Google Maps</div>
+        <div class="sub">在线导航</div>
+      </button>
+      <button class="tile" id="app-amaps">
+        <div class="label"><span class="dot" style="background:#a3a3a3"></span>NAVIGATION</div>
+        <div class="big">Apple Maps</div>
+        <div class="sub">苹果地图</div>
+      </button>
+      <button class="tile" id="app-waze">
+        <div class="label"><span class="dot" style="background:#33ccff"></span>NAVIGATION</div>
+        <div class="big">Waze</div>
+        <div class="sub">路况导航</div>
+      </button>
+    </div>
+
+    <div class="row3">
+      <button class="tile" id="app-spotify">
+        <div class="label"><span class="dot" style="background:#1db954"></span>MUSIC · 娱乐</div>
         <div class="big">Spotify</div>
         <div class="sub">音乐</div>
       </button>
-      <button class="tile app" id="app-youtube">
-        <div class="label"><span class="dot" style="background:#ff0033"></span>VIDEO</div>
+      <button class="tile" id="app-youtube">
+        <div class="label"><span class="dot" style="background:#ff0033"></span>VIDEO · 娱乐</div>
         <div class="big">YouTube</div>
         <div class="sub">视频</div>
       </button>
-      <button class="tile app" id="app-xhs">
-        <div class="label"><span class="dot" style="background:#ff2442"></span>SOCIAL</div>
+      <button class="tile" id="app-xhs">
+        <div class="label"><span class="dot" style="background:#ff2442"></span>SOCIAL · 娱乐</div>
         <div class="big">小红书</div>
         <div class="sub">发现页</div>
-      </button>
-      <button class="tile app" id="app-gmaps">
-        <div class="label"><span class="dot" style="background:#4285f4"></span>MAPS</div>
-        <div class="big">Google Maps</div>
-        <div class="sub">在线地图</div>
       </button>
     </div>
   </section>
@@ -145,6 +168,7 @@
 
   /* Clock + date (offline, local time) */
   var WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  var WSHORT = ["周日","周一","周二","周三","周四","周五","周六"];
   function tick() {
     var d = new Date();
     $("clock").textContent =
@@ -154,37 +178,83 @@
   }
   tick(); setInterval(tick, 1000);
 
-  /* Weather: manual, stored on-device */
-  function loadWeather() {
+  /* Weather: automatic via Open-Meteo (free, no key).
+     A web app cannot read the Apple Weather app's data, so we fetch the
+     forecast directly. Last result is cached on-device for offline use. */
+  var WCODE = {
+    0:"晴",1:"大部晴",2:"多云",3:"阴",45:"雾",48:"雾凇",
+    51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"冻毛毛雨",57:"冻毛毛雨",
+    61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",
+    71:"小雪",73:"中雪",75:"大雪",77:"雪粒",
+    80:"阵雨",81:"阵雨",82:"暴雨",85:"阵雪",86:"阵雪",
+    95:"雷阵雨",96:"雷阵雨伴冰雹",99:"雷阵雨伴冰雹"
+  };
+  var wxLat = 45.4765, wxLon = -75.7013, wxPlace = "Gatineau"; /* default */
+  function renderWeather(data, place, ts) {
+    var cur = data.current, daily = data.daily;
+    $("temp").textContent = Math.round(cur.temperature_2m) + "°C";
+    $("wdesc").textContent = (WCODE[cur.weather_code] || "—") + " · " + place;
+    var t = new Date(ts);
+    $("w-meta").textContent =
+      "体感 " + Math.round(cur.apparent_temperature) + "° · 风 " +
+      Math.round(cur.wind_speed_10m) + " km/h · 更新 " +
+      String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") +
+      " · Open-Meteo";
+    var html = "";
+    for (var i = 0; i < daily.time.length; i++) {
+      var d = new Date(daily.time[i] + "T12:00:00");
+      html += '<div class="fc"><div class="d">' + (i === 0 ? "今天" : WSHORT[d.getDay()]) +
+        '</div><div class="c">' + (WCODE[daily.weather_code[i]] || "—") +
+        '</div><div class="t">' + Math.round(daily.temperature_2m_max[i]) + "° <span>" +
+        Math.round(daily.temperature_2m_min[i]) + "°</span></div></div>";
+    }
+    $("forecast").innerHTML = html;
+  }
+  function loadCachedWeather() {
     try {
-      var w = JSON.parse(localStorage.getItem("driveos-weather") || "null");
-      if (w) {
-        $("temp").textContent = w.temp + "°C";
-        $("wdesc").textContent = (w.city ? w.city + " · " : "") + (w.desc || "");
-      }
+      var c = JSON.parse(localStorage.getItem("driveos-weather-auto") || "null");
+      if (c && c.data) renderWeather(c.data, c.place, c.ts);
     } catch (e) {}
   }
-  loadWeather();
-  $("weather").addEventListener("click", function () {
-    var cur = {};
-    try { cur = JSON.parse(localStorage.getItem("driveos-weather") || "{}"); } catch (e) {}
-    var temp = prompt("温度（°C，只填数字）", cur.temp || "");
-    if (temp === null) return;
-    var city = prompt("城市", cur.city || "Gatineau");
-    if (city === null) return;
-    var desc = prompt("天气（如：多云 / 晴 / 小雪）", cur.desc || "");
-    if (desc === null) return;
-    localStorage.setItem("driveos-weather",
-      JSON.stringify({ temp: temp.trim(), city: city.trim(), desc: desc.trim() }));
-    loadWeather();
-  });
+  function fetchWeather() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + wxLat +
+      "&longitude=" + wxLon +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+      "&timezone=auto&forecast_days=5";
+    fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.current) return;
+      var ts = Date.now();
+      renderWeather(data, wxPlace, ts);
+      try {
+        localStorage.setItem("driveos-weather-auto",
+          JSON.stringify({ data: data, place: wxPlace, ts: ts }));
+      } catch (e) {}
+    }).catch(function () { /* offline: keep cached forecast on screen */ });
+  }
+  loadCachedWeather();
+  fetchWeather();
+  setInterval(fetchWeather, 30 * 60 * 1000);
+  $("weather").addEventListener("click", fetchWeather);
+  /* If location permission was already granted, use GPS position for weather */
+  if (navigator.permissions && navigator.geolocation) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (p) {
+      if (p.state === "granted") {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          wxLat = pos.coords.latitude.toFixed(4);
+          wxLon = pos.coords.longitude.toFixed(4);
+          wxPlace = "当前位置";
+          fetchWeather();
+        }, function () {}, { timeout: 8000 });
+      }
+    }).catch(function () {});
+  }
 
-  /* Navigation + frequent destinations (Organic Maps route preview) */
+  /* Frequent destinations (Organic Maps route preview) */
   function routeTo(lat, lon, name) {
     open("om://v2/dir?destination=" + lat + "," + lon +
          "&destination_name=" + encodeURIComponent(name) + "&mode=drive");
   }
-  $("nav").addEventListener("click", function () { open("om://map?v=1"); });
   $("dest-ottawa").addEventListener("click", function () {
     routeTo("45.34536", "-75.79782", "Ottawa 办公室 · 1150 Morrison Dr");
   });
@@ -192,7 +262,7 @@
     routeTo("45.50908", "-73.56491", "Montréal 办公室 · 85 Ste-Catherine O.");
   });
 
-  /* Home address: stored ONLY on this iPad (localStorage), never in the public repo */
+  /* Home address: stored ONLY on this iPad, never in the public repo */
   function homeAddr() {
     try { return localStorage.getItem("driveos-home") || ""; } catch (e) { return ""; }
   }
@@ -212,7 +282,6 @@
     }
     open("om://search?query=" + encodeURIComponent(addr));
   });
-  /* Long-press 回家 to change the saved home address */
   $("dest-home").addEventListener("touchstart", function () {
     homeTimer = setTimeout(function () {
       var addr = prompt("修改家庭地址（只保存在这台 iPad 上）", homeAddr());
@@ -227,15 +296,18 @@
   });
 
   /* App shortcuts */
+  $("app-organic").addEventListener("click", function () { open("om://map?v=1"); });
+  $("app-gmaps").addEventListener("click", function () { open("comgooglemaps://"); });
+  $("app-amaps").addEventListener("click", function () { open("maps://"); });
+  $("app-waze").addEventListener("click", function () { open("waze://"); });
   $("app-spotify").addEventListener("click", function () { open("spotify://"); });
   $("app-youtube").addEventListener("click", function () { open("youtube://"); });
   $("app-xhs").addEventListener("click", function () { open("xhsdiscover://home/explore"); });
-  $("app-gmaps").addEventListener("click", function () { open("comgooglemaps://"); });
 
   /* Network status */
   function net() { $("net").textContent = "网络：" + (navigator.onLine ? "在线" : "离线"); }
   net();
-  window.addEventListener("online", net);
+  window.addEventListener("online", function () { net(); fetchWeather(); });
   window.addEventListener("offline", net);
 
   /* Battery: iPad Safari usually does not expose this */

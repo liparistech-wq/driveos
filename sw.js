@@ -2,7 +2,7 @@
    Page navigations are network-first so updates show up on the next launch
    when online, and fall back to the cached page when offline.
    Other assets are cache-first. */
-var CACHE = "driveos-v4";
+var CACHE = "driveos-v5";
 var ASSETS = [
   "./",
   "./index.html",
