@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>DriveOS</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DriveOS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; background:#000; color:#fff;
+    font-family:-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    overflow:hidden; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                 env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #app { height:100%; display:grid; grid-template-columns: 1.15fr 1fr; gap:18px; padding:22px; }
+  .card { background:#111418; border:1px solid #23282f; border-radius:24px; padding:24px; }
+  #left { display:flex; flex-direction:column; justify-content:space-between; }
+  .brand { letter-spacing:.35em; font-size:15px; color:#8b949e; font-weight:600; }
+  .brand b { color:#e82127; }
+  #clock { font-size:19vw; line-height:.95; font-weight:200; letter-spacing:-.02em; }
+  @media (orientation:landscape) { #clock { font-size:17vh; } }
+  #date { font-size:26px; color:#c9d1d9; margin-top:6px; }
+  #weather { display:flex; align-items:baseline; gap:16px; cursor:pointer; }
+  #temp { font-size:64px; font-weight:300; }
+  #wdesc { font-size:22px; color:#8b949e; }
+  #right { display:grid; grid-template-rows: 1.4fr 1fr 1fr; gap:18px; }
+  button.tile { border:1px solid #23282f; border-radius:24px; background:#111418; color:#fff;
+    text-align:left; padding:24px; cursor:pointer; font-family:inherit; }
+  button.tile:active { background:#1b2129; }
+  .tile .label { font-size:15px; letter-spacing:.3em; color:#8b949e; font-weight:600; }
+  .tile .big { font-size:44px; font-weight:500; margin-top:8px; }
+  .tile .sub { font-size:19px; color:#8b949e; margin-top:6px; }
+  #nav { background:linear-gradient(135deg,#151a21,#0d1117); }
+  #nav .big { font-size:56px; }
+  #status { display:flex; justify-content:space-between; align-items:center; }
+  #speed { font-size:56px; font-weight:300; }
+  #speed small { font-size:20px; color:#8b949e; }
+  .pill { font-size:17px; color:#8b949e; text-align:right; line-height:1.5; }
+  #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
+    background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
+    padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
+  @media (orientation:portrait) {
+    #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+    #clock { font-size:26vw; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="card" id="left">
+    <div>
+      <div class="brand">DRIVE<b>OS</b> · CAR MODE</div>
+      <div id="clock">--:--</div>
+      <div id="date">—</div>
+    </div>
+    <div id="weather" title="点按修改天气">
+      <div id="temp">--°</div>
+      <div id="wdesc">点按设置天气</div>
+    </div>
+  </section>
+
+  <section id="right">
+    <button class="tile" id="nav">
+      <div class="label">NAVIGATION · 导航</div>
+      <div class="big">Organic Maps</div>
+      <div class="sub">离线地图 · 点按打开</div>
+    </button>
+    <button class="tile" id="music">
+      <div class="label">MUSIC · 音乐</div>
+      <div class="big">Apple Music</div>
+      <div class="sub">点按打开音乐 App</div>
+    </button>
+    <div class="card" id="status">
+      <div>
+        <div class="label" style="font-size:15px;letter-spacing:.3em;color:#8b949e;font-weight:600;">SPEED · 车速</div>
+        <div id="speed">-- <small>km/h</small></div>
+      </div>
+      <div class="pill">
+        <div id="net">网络：—</div>
+        <div id="batt">电池：—</div>
+        <div id="gps">GPS：点按车速启用</div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="hint">在 Safari 里点「分享 → 添加到主屏幕」，之后从主屏幕图标打开就是全屏独立 App</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Clock + date (offline, local time) */
+  var WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  function tick() {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    $("clock").textContent = hh + ":" + mm;
+    $("date").textContent = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" +
+      d.getDate() + "日 · " + WEEK[d.getDay()];
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* Weather: manual, stored on-device */
+  function loadWeather() {
+    try {
+      var w = JSON.parse(localStorage.getItem("driveos-weather") || "null");
+      if (w) {
+        $("temp").textContent = w.temp + "°C";
+        $("wdesc").textContent = (w.city ? w.city + " · " : "") + (w.desc || "");
+      }
+    } catch (e) {}
+  }
+  loadWeather();
+  $("weather").addEventListener("click", function () {
+    var cur = {};
+    try { cur = JSON.parse(localStorage.getItem("driveos-weather") || "{}"); } catch (e) {}
+    var temp = prompt("温度（°C，只填数字）", cur.temp || "");
+    if (temp === null) return;
+    var city = prompt("城市", cur.city || "Gatineau");
+    if (city === null) return;
+    var desc = prompt("天气（如：多云 / 晴 / 小雪）", cur.desc || "");
+    if (desc === null) return;
+    localStorage.setItem("driveos-weather",
+      JSON.stringify({ temp: temp.trim(), city: city.trim(), desc: desc.trim() }));
+    loadWeather();
+  });
+
+  /* App shortcuts. Organic Maps registers the om:// scheme on iOS. */
+  $("nav").addEventListener("click", function () { window.location.href = "om://map?v=1"; });
+  $("music").addEventListener("click", function () { window.location.href = "music://"; });
+
+  /* Network status */
+  function net() { $("net").textContent = "网络：" + (navigator.onLine ? "在线" : "离线"); }
+  net();
+  window.addEventListener("online", net);
+  window.addEventListener("offline", net);
+
+  /* Battery: iPad Safari usually does not expose this; show only if available */
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function (b) {
+      function upd() {
+        $("batt").textContent = "电池：" + Math.round(b.level * 100) + "%" +
+          (b.charging ? " · 充电中" : "");
+      }
+      upd(); b.addEventListener("levelchange", upd); b.addEventListener("chargingchange", upd);
+    }).catch(function () {});
+  } else {
+    $("batt").textContent = "电池：看状态栏";
+  }
+
+  /* GPS speed: tap the speed card to start (needs location permission once) */
+  var watching = false;
+  $("status").addEventListener("click", function () {
+    if (watching || !navigator.geolocation) return;
+    watching = true;
+    $("gps").textContent = "GPS：定位中…";
+    navigator.geolocation.watchPosition(function (p) {
+      $("gps").textContent = "GPS：已定位";
+      var v = p.coords.speed;
+      $("speed").innerHTML = (v === null || v === undefined || v < 0)
+        ? "0 <small>km/h</small>"
+        : Math.round(v * 3.6) + " <small>km/h</small>";
+    }, function () {
+      watching = false;
+      $("gps").textContent = "GPS：未授权，点按重试";
+    }, { enableHighAccuracy: true, maximumAge: 1000 });
+  });
+
+  /* Keep screen awake while dashboard is in front (best effort; Auto-Lock=Never is the real fix) */
+  function wake() {
+    if (navigator.wakeLock && document.visibilityState === "visible") {
+      navigator.wakeLock.request("screen").catch(function () {});
+    }
+  }
+  wake();
+  document.addEventListener("visibilitychange", wake);
+
+  /* Install hint only when NOT running as a home-screen app */
+  var standalone = window.navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches;
+  if (!standalone) $("hint").style.display = "block";
+
+  /* Offline cache */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
