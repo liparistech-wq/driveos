@@ -55,7 +55,8 @@
   .row3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; min-height:0; min-width:0; }
   .row4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; min-height:0; min-width:0; }
   .row4 .big { font-size:21px; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .icon { line-height:0; }
+  .icon svg { width:46px; height:46px; }
   #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
     background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
     padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
@@ -80,6 +81,7 @@
     .row4 .big { font-size:20px; }
     .tile .sub { font-size:14px; }
     .label { font-size:12px; }
+    .icon svg { width:38px; height:38px; }
   }
 </style>
 </head>
@@ -118,22 +120,22 @@
   <section id="right">
     <div class="row4">
       <button class="tile" id="app-organic">
-        <div class="label"><span class="dot" style="background:#2ea043"></span>NAVIGATION</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1f7a3d"/><path d="M8 36 L19 18 L26 28 L31 21 L41 36 Z" fill="#fff"/><circle cx="34" cy="14" r="5" fill="#ffd23f"/></svg></div>
         <div class="big">Organic Maps</div>
         <div class="sub">Offline navigation</div>
       </button>
       <button class="tile" id="app-gmaps">
-        <div class="label"><span class="dot" style="background:#4285f4"></span>NAVIGATION</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 44 C24 44 9 29 9 18 A15 15 0 1 1 39 18 C39 29 24 44 24 44Z" fill="#ea4335"/><path d="M24 44 C24 44 9 29 9 18 A15 15 0 0 1 24 3 L24 44Z" fill="#fbbc04" opacity=".85"/><circle cx="24" cy="18" r="7" fill="#4285f4"/><circle cx="24" cy="18" r="3.2" fill="#fff"/></svg></div>
         <div class="big">Google Maps</div>
         <div class="sub">Online navigation</div>
       </button>
       <button class="tile" id="app-amaps">
-        <div class="label"><span class="dot" style="background:#a3a3a3"></span>NAVIGATION</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#e8f3e8"/><path d="M0 34 L16 26 L32 33 L48 25 L48 48 L0 48Z" fill="#7ed321"/><path d="M6 48 C16 34 20 26 42 6" stroke="#fff" stroke-width="5" fill="none"/><path d="M33 30 C33 30 25 22 25 16 A8 8 0 1 1 41 16 C41 22 33 30 33 30Z" fill="#ff3b30"/><circle cx="33" cy="16" r="3" fill="#fff"/></svg></div>
         <div class="big">Apple Maps</div>
         <div class="sub">Apple navigation</div>
       </button>
       <button class="tile" id="app-waze">
-        <div class="label"><span class="dot" style="background:#33ccff"></span>NAVIGATION</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 4 A18 18 0 1 1 10 37 L7 44 L16 41 A18 18 0 1 0 24 4Z" fill="#33ccff"/><circle cx="17" cy="21" r="3" fill="#111"/><circle cx="31" cy="21" r="3" fill="#111"/><path d="M16 30 Q24 37 32 30" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
         <div class="big">Waze</div>
         <div class="sub">Live traffic</div>
       </button>
@@ -141,17 +143,17 @@
 
     <div class="row3">
       <button class="tile" id="app-spotify">
-        <div class="label"><span class="dot" style="background:#1db954"></span>MUSIC</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1db954"/><path d="M13 19 Q24 14 36 19 M14 25 Q24 20 35 25 M16 31 Q24 27 33 31" stroke="#111" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></div>
         <div class="big">Spotify</div>
         <div class="sub">Music</div>
       </button>
       <button class="tile" id="app-youtube">
-        <div class="label"><span class="dot" style="background:#ff0033"></span>VIDEO</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="28" rx="8" fill="#ff0033"/><path d="M20 17 L33 24 L20 31Z" fill="#fff"/></svg></div>
         <div class="big">YouTube</div>
         <div class="sub">Video</div>
       </button>
       <button class="tile" id="app-xhs">
-        <div class="label"><span class="dot" style="background:#ff2442"></span>SOCIAL</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#ff2442"/><text x="24" y="30" font-family="Arial" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">RED</text></svg></div>
         <div class="big">Xiaohongshu</div>
         <div class="sub">Explore</div>
       </button>
@@ -159,22 +161,22 @@
 
     <div class="row4">
       <button class="tile" id="app-muse">
-        <div class="label"><span class="dot" style="background:#7c5cff"></span>AI</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#mg)"/><path d="M24 9 L27 21 L39 24 L27 27 L24 39 L21 27 L9 24 L21 21Z" fill="#fff"/></svg></div>
         <div class="big">Muse</div>
         <div class="sub">Meta AI agent</div>
       </button>
       <button class="tile" id="app-grok">
-        <div class="label"><span class="dot" style="background:#ffffff"></span>AI</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#111" stroke="#444"/><path d="M14 12 L34 36 M34 12 L25 23 M19 29 L14 36" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
         <div class="big">Grok</div>
         <div class="sub">xAI</div>
       </button>
       <button class="tile" id="app-chatgpt">
-        <div class="label"><span class="dot" style="background:#10a37f"></span>AI</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#10a37f"/><path d="M24 13 L33 18 L33 29 L24 35 L15 29 L15 18Z M24 13 L24 24 M15 18 L24 24 L33 18 M24 24 L24 35" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg></div>
         <div class="big">ChatGPT</div>
         <div class="sub">OpenAI</div>
       </button>
       <button class="tile" id="app-gmail">
-        <div class="label"><span class="dot" style="background:#ea4335"></span>MAIL</div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="4" fill="#fff"/><path d="M4 14 L24 29 L44 14" stroke="#ea4335" stroke-width="4" fill="none"/><path d="M4 38 L4 14 L14 22 L14 38Z" fill="#4285f4"/><path d="M44 38 L44 14 L34 22 L34 38Z" fill="#34a853"/><path d="M14 38 L24 30 L34 38Z" fill="#fbbc04"/></svg></div>
         <div class="big">Gmail</div>
         <div class="sub">Email</div>
       </button>
