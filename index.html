@@ -45,7 +45,7 @@
   #speed { font-size:86px; font-weight:200; line-height:1; }
   #speed small { font-size:22px; color:#8b949e; }
   .pill { font-size:16px; color:#8b949e; text-align:right; line-height:1.55; }
-  #right { display:grid; grid-template-rows: 1fr 1fr; gap:14px; min-height:0; min-width:0; }
+  #right { display:grid; grid-template-rows: 1fr 1fr 1fr; gap:14px; min-height:0; min-width:0; }
   button.tile { border:1px solid #23282f; border-radius:20px; background:#111418; color:#fff;
     text-align:left; padding:16px 18px; cursor:pointer; font-family:inherit; width:100%; height:100%;
     min-width:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
@@ -73,7 +73,7 @@
     .fc .d { font-size:13px; } .fc .c { font-size:14px; } .fc .t { font-size:15px; }
     #status { padding-top:10px; }
     #speed { font-size:56px; }
-    #right { grid-template-rows:auto auto; gap:12px; align-content:start; }
+    #right { grid-template-rows:auto auto auto; gap:12px; align-content:start; }
     .row3, .row4 { gap:12px; }
     button.tile { padding:13px 15px; border-radius:18px; }
     .tile .big { font-size:22px; }
@@ -154,6 +154,29 @@
         <div class="label"><span class="dot" style="background:#ff2442"></span>SOCIAL</div>
         <div class="big">Xiaohongshu</div>
         <div class="sub">Explore</div>
+      </button>
+    </div>
+
+    <div class="row4">
+      <button class="tile" id="app-muse">
+        <div class="label"><span class="dot" style="background:#7c5cff"></span>AI</div>
+        <div class="big">Muse</div>
+        <div class="sub">Meta AI agent</div>
+      </button>
+      <button class="tile" id="app-grok">
+        <div class="label"><span class="dot" style="background:#ffffff"></span>AI</div>
+        <div class="big">Grok</div>
+        <div class="sub">xAI</div>
+      </button>
+      <button class="tile" id="app-chatgpt">
+        <div class="label"><span class="dot" style="background:#10a37f"></span>AI</div>
+        <div class="big">ChatGPT</div>
+        <div class="sub">OpenAI</div>
+      </button>
+      <button class="tile" id="app-gmail">
+        <div class="label"><span class="dot" style="background:#ea4335"></span>MAIL</div>
+        <div class="big">Gmail</div>
+        <div class="sub">Email</div>
       </button>
     </div>
   </section>
@@ -259,6 +282,10 @@
   $("app-spotify").addEventListener("click", function () { open("spotify://"); });
   $("app-youtube").addEventListener("click", function () { open("youtube://"); });
   $("app-xhs").addEventListener("click", function () { open("xhsdiscover://home/explore"); });
+  $("app-muse").addEventListener("click", function () { window.open("https://muse.ai/", "_blank"); });
+  $("app-grok").addEventListener("click", function () { window.open("https://grok.com/", "_blank"); });
+  $("app-chatgpt").addEventListener("click", function () { open("chatgpt://"); });
+  $("app-gmail").addEventListener("click", function () { open("googlegmail://"); });
 
   /* Network status */
   function net() { $("net").textContent = "Network: " + (navigator.onLine ? "Online" : "Offline"); }
