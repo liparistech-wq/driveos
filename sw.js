@@ -1,5 +1,8 @@
-/* DriveOS offline cache: cache-first for the app shell */
-var CACHE = "driveos-v3";
+/* DriveOS offline cache.
+   Page navigations are network-first so updates show up on the next launch
+   when online, and fall back to the cached page when offline.
+   Other assets are cache-first. */
+var CACHE = "driveos-v4";
 var ASSETS = [
   "./",
   "./index.html",
@@ -26,6 +29,21 @@ self.addEventListener("activate", function (e) {
 
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var url = new URL(e.request.url);
+  var isPage = e.request.mode === "navigate" ||
+    url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
+        return res;
+      }).catch(function () {
+        return caches.match("./index.html", { ignoreSearch: true });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
@@ -33,8 +51,6 @@ self.addEventListener("fetch", function (e) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
         return res;
-      }).catch(function () {
-        return caches.match("./index.html");
       });
     })
   );
