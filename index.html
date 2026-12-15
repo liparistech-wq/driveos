@@ -45,7 +45,7 @@
   #speed { font-size:86px; font-weight:200; line-height:1; }
   #speed small { font-size:22px; color:#8b949e; }
   .pill { font-size:16px; color:#8b949e; text-align:right; line-height:1.55; }
-  #right { display:grid; grid-template-rows: .9fr 1fr 1fr; gap:16px; min-height:0; }
+  #right { display:grid; grid-template-rows: 1fr 1fr; gap:16px; min-height:0; }
   button.tile { border:1px solid #23282f; border-radius:24px; background:#111418; color:#fff;
     text-align:left; padding:20px 22px; cursor:pointer; font-family:inherit; width:100%; height:100%; }
   button.tile:active { background:#1b2129; }
@@ -98,24 +98,6 @@
   </section>
 
   <section id="right">
-    <div class="row3">
-      <button class="tile" id="dest-home">
-        <div class="label">DESTINATION · 目的地</div>
-        <div class="big">回家</div>
-        <div class="sub" id="home-sub">点按设置家庭地址</div>
-      </button>
-      <button class="tile" id="dest-ottawa">
-        <div class="label">DESTINATION · 目的地</div>
-        <div class="big">Ottawa 办公室</div>
-        <div class="sub">1150 Morrison Dr</div>
-      </button>
-      <button class="tile" id="dest-montreal">
-        <div class="label">DESTINATION · 目的地</div>
-        <div class="big">Montréal 办公室</div>
-        <div class="sub">85 Ste-Catherine O.</div>
-      </button>
-    </div>
-
     <div class="row4">
       <button class="tile" id="app-organic">
         <div class="label"><span class="dot" style="background:#2ea043"></span>NAVIGATION</div>
@@ -249,51 +231,6 @@
       }
     }).catch(function () {});
   }
-
-  /* Frequent destinations (Organic Maps route preview) */
-  function routeTo(lat, lon, name) {
-    open("om://v2/dir?destination=" + lat + "," + lon +
-         "&destination_name=" + encodeURIComponent(name) + "&mode=drive");
-  }
-  $("dest-ottawa").addEventListener("click", function () {
-    routeTo("45.34536", "-75.79782", "Ottawa 办公室 · 1150 Morrison Dr");
-  });
-  $("dest-montreal").addEventListener("click", function () {
-    routeTo("45.50908", "-73.56491", "Montréal 办公室 · 85 Ste-Catherine O.");
-  });
-
-  /* Home address: stored ONLY on this iPad, never in the public repo */
-  function homeAddr() {
-    try { return localStorage.getItem("driveos-home") || ""; } catch (e) { return ""; }
-  }
-  function refreshHome() {
-    $("home-sub").textContent = homeAddr() ? "Organic Maps 搜家庭地址" : "点按设置家庭地址";
-  }
-  refreshHome();
-  var homeTimer = null;
-  $("dest-home").addEventListener("click", function () {
-    var addr = homeAddr();
-    if (!addr) {
-      addr = prompt("输入家庭地址（只保存在这台 iPad 上，不会上传）\n例如：19 rue Exemple, Gatineau, QC", "");
-      if (!addr || !addr.trim()) return;
-      localStorage.setItem("driveos-home", addr.trim());
-      refreshHome();
-      return;
-    }
-    open("om://search?query=" + encodeURIComponent(addr));
-  });
-  $("dest-home").addEventListener("touchstart", function () {
-    homeTimer = setTimeout(function () {
-      var addr = prompt("修改家庭地址（只保存在这台 iPad 上）", homeAddr());
-      if (addr !== null && addr.trim()) {
-        localStorage.setItem("driveos-home", addr.trim());
-        refreshHome();
-      }
-    }, 800);
-  }, { passive: true });
-  ["touchend", "touchcancel", "touchmove"].forEach(function (ev) {
-    $("dest-home").addEventListener(ev, function () { clearTimeout(homeTimer); }, { passive: true });
-  });
 
   /* App shortcuts */
   $("app-organic").addEventListener("click", function () { open("om://map?v=1"); });
