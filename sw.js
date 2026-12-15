@@ -1,5 +1,5 @@
 /* DriveOS offline cache: cache-first for the app shell */
-var CACHE = "driveos-v2";
+var CACHE = "driveos-v3";
 var ASSETS = [
   "./",
   "./index.html",

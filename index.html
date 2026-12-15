@@ -20,36 +20,44 @@
     overflow:hidden; }
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right)
                  env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  #app { height:100%; display:grid; grid-template-columns: 1.15fr 1fr; gap:18px; padding:22px; }
-  .card { background:#111418; border:1px solid #23282f; border-radius:24px; padding:24px; }
+  #app { height:100%; display:grid; grid-template-columns: 1fr 1.25fr; gap:16px; padding:20px; }
+  .card { background:#111418; border:1px solid #23282f; border-radius:24px; padding:22px; }
   #left { display:flex; flex-direction:column; justify-content:space-between; }
   .brand { letter-spacing:.35em; font-size:15px; color:#8b949e; font-weight:600; }
   .brand b { color:#e82127; }
-  #clock { font-size:19vw; line-height:.95; font-weight:200; letter-spacing:-.02em; }
-  @media (orientation:landscape) { #clock { font-size:17vh; } }
-  #date { font-size:26px; color:#c9d1d9; margin-top:6px; }
+  #clock { font-size:16vh; line-height:.95; font-weight:200; letter-spacing:-.02em; }
+  #date { font-size:25px; color:#c9d1d9; margin-top:6px; }
   #weather { display:flex; align-items:baseline; gap:16px; cursor:pointer; }
-  #temp { font-size:64px; font-weight:300; }
-  #wdesc { font-size:22px; color:#8b949e; }
-  #right { display:grid; grid-template-rows: 1.4fr 1fr 1fr; gap:18px; }
+  #temp { font-size:58px; font-weight:300; }
+  #wdesc { font-size:21px; color:#8b949e; }
+  #status { display:flex; justify-content:space-between; align-items:center;
+    border-top:1px solid #23282f; padding-top:16px; }
+  #speed { font-size:50px; font-weight:300; }
+  #speed small { font-size:19px; color:#8b949e; }
+  .pill { font-size:16px; color:#8b949e; text-align:right; line-height:1.5; }
+  .label { font-size:14px; letter-spacing:.28em; color:#8b949e; font-weight:600; }
+  #right { display:grid; grid-template-rows: 1.05fr .95fr 1fr; gap:16px; min-height:0; }
   button.tile { border:1px solid #23282f; border-radius:24px; background:#111418; color:#fff;
-    text-align:left; padding:24px; cursor:pointer; font-family:inherit; }
+    text-align:left; padding:20px 22px; cursor:pointer; font-family:inherit; width:100%; }
   button.tile:active { background:#1b2129; }
-  .tile .label { font-size:15px; letter-spacing:.3em; color:#8b949e; font-weight:600; }
-  .tile .big { font-size:44px; font-weight:500; margin-top:8px; }
-  .tile .sub { font-size:19px; color:#8b949e; margin-top:6px; }
+  .tile .big { font-size:42px; font-weight:500; margin-top:6px; }
+  .tile .sub { font-size:18px; color:#8b949e; margin-top:4px; }
   #nav { background:linear-gradient(135deg,#151a21,#0d1117); }
-  #nav .big { font-size:56px; }
-  #status { display:flex; justify-content:space-between; align-items:center; }
-  #speed { font-size:56px; font-weight:300; }
-  #speed small { font-size:20px; color:#8b949e; }
-  .pill { font-size:17px; color:#8b949e; text-align:right; line-height:1.5; }
+  #nav .big { font-size:52px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; min-height:0; }
+  .row4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; min-height:0; }
+  .dest .big { font-size:30px; }
+  .dest .sub { font-size:16px; }
+  .app .big { font-size:27px; }
+  .app .sub { font-size:15px; }
+  .dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:8px; }
   #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
     background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
     padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
   @media (orientation:portrait) {
-    #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
-    #clock { font-size:26vw; }
+    #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; overflow:auto; }
+    #clock { font-size:24vw; }
+    .row4 { grid-template-columns:1fr 1fr; }
   }
 </style>
 </head>
@@ -65,22 +73,9 @@
       <div id="temp">--°</div>
       <div id="wdesc">点按设置天气</div>
     </div>
-  </section>
-
-  <section id="right">
-    <button class="tile" id="nav">
-      <div class="label">NAVIGATION · 导航</div>
-      <div class="big">Organic Maps</div>
-      <div class="sub">离线地图 · 点按打开</div>
-    </button>
-    <button class="tile" id="music">
-      <div class="label">MUSIC · 音乐</div>
-      <div class="big">Apple Music</div>
-      <div class="sub">点按打开音乐 App</div>
-    </button>
-    <div class="card" id="status">
+    <div id="status">
       <div>
-        <div class="label" style="font-size:15px;letter-spacing:.3em;color:#8b949e;font-weight:600;">SPEED · 车速</div>
+        <div class="label">SPEED · 车速</div>
         <div id="speed">-- <small>km/h</small></div>
       </div>
       <div class="pill">
@@ -90,6 +85,55 @@
       </div>
     </div>
   </section>
+
+  <section id="right">
+    <button class="tile" id="nav">
+      <div class="label">NAVIGATION · 导航</div>
+      <div class="big">Organic Maps</div>
+      <div class="sub">离线地图 · 点按打开</div>
+    </button>
+
+    <div class="row3">
+      <button class="tile dest" id="dest-home">
+        <div class="label">DESTINATION</div>
+        <div class="big">回家</div>
+        <div class="sub" id="home-sub">点按设置家庭地址</div>
+      </button>
+      <button class="tile dest" id="dest-ottawa">
+        <div class="label">DESTINATION</div>
+        <div class="big">Ottawa 办公室</div>
+        <div class="sub">1150 Morrison Dr</div>
+      </button>
+      <button class="tile dest" id="dest-montreal">
+        <div class="label">DESTINATION</div>
+        <div class="big">Montréal 办公室</div>
+        <div class="sub">85 Ste-Catherine O.</div>
+      </button>
+    </div>
+
+    <div class="row4">
+      <button class="tile app" id="app-spotify">
+        <div class="label"><span class="dot" style="background:#1db954"></span>MUSIC</div>
+        <div class="big">Spotify</div>
+        <div class="sub">音乐</div>
+      </button>
+      <button class="tile app" id="app-youtube">
+        <div class="label"><span class="dot" style="background:#ff0033"></span>VIDEO</div>
+        <div class="big">YouTube</div>
+        <div class="sub">视频</div>
+      </button>
+      <button class="tile app" id="app-xhs">
+        <div class="label"><span class="dot" style="background:#ff2442"></span>SOCIAL</div>
+        <div class="big">小红书</div>
+        <div class="sub">发现页</div>
+      </button>
+      <button class="tile app" id="app-gmaps">
+        <div class="label"><span class="dot" style="background:#4285f4"></span>MAPS</div>
+        <div class="big">Google Maps</div>
+        <div class="sub">在线地图</div>
+      </button>
+    </div>
+  </section>
 </div>
 <div id="hint">在 Safari 里点「分享 → 添加到主屏幕」，之后从主屏幕图标打开就是全屏独立 App</div>
 
@@ -97,14 +141,14 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  function open(url) { window.location.href = url; }
 
   /* Clock + date (offline, local time) */
   var WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
   function tick() {
     var d = new Date();
-    var hh = String(d.getHours()).padStart(2, "0");
-    var mm = String(d.getMinutes()).padStart(2, "0");
-    $("clock").textContent = hh + ":" + mm;
+    $("clock").textContent =
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     $("date").textContent = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" +
       d.getDate() + "日 · " + WEEK[d.getDay()];
   }
@@ -135,9 +179,58 @@
     loadWeather();
   });
 
-  /* App shortcuts. Organic Maps registers the om:// scheme on iOS. */
-  $("nav").addEventListener("click", function () { window.location.href = "om://map?v=1"; });
-  $("music").addEventListener("click", function () { window.location.href = "music://"; });
+  /* Navigation + frequent destinations (Organic Maps route preview) */
+  function routeTo(lat, lon, name) {
+    open("om://v2/dir?destination=" + lat + "," + lon +
+         "&destination_name=" + encodeURIComponent(name) + "&mode=drive");
+  }
+  $("nav").addEventListener("click", function () { open("om://map?v=1"); });
+  $("dest-ottawa").addEventListener("click", function () {
+    routeTo("45.34536", "-75.79782", "Ottawa 办公室 · 1150 Morrison Dr");
+  });
+  $("dest-montreal").addEventListener("click", function () {
+    routeTo("45.50908", "-73.56491", "Montréal 办公室 · 85 Ste-Catherine O.");
+  });
+
+  /* Home address: stored ONLY on this iPad (localStorage), never in the public repo */
+  function homeAddr() {
+    try { return localStorage.getItem("driveos-home") || ""; } catch (e) { return ""; }
+  }
+  function refreshHome() {
+    $("home-sub").textContent = homeAddr() ? "Organic Maps 搜家庭地址" : "点按设置家庭地址";
+  }
+  refreshHome();
+  var homeTimer = null;
+  $("dest-home").addEventListener("click", function () {
+    var addr = homeAddr();
+    if (!addr) {
+      addr = prompt("输入家庭地址（只保存在这台 iPad 上，不会上传）\n例如：19 rue Exemple, Gatineau, QC", "");
+      if (!addr || !addr.trim()) return;
+      localStorage.setItem("driveos-home", addr.trim());
+      refreshHome();
+      return;
+    }
+    open("om://search?query=" + encodeURIComponent(addr));
+  });
+  /* Long-press 回家 to change the saved home address */
+  $("dest-home").addEventListener("touchstart", function () {
+    homeTimer = setTimeout(function () {
+      var addr = prompt("修改家庭地址（只保存在这台 iPad 上）", homeAddr());
+      if (addr !== null && addr.trim()) {
+        localStorage.setItem("driveos-home", addr.trim());
+        refreshHome();
+      }
+    }, 800);
+  }, { passive: true });
+  ["touchend", "touchcancel", "touchmove"].forEach(function (ev) {
+    $("dest-home").addEventListener(ev, function () { clearTimeout(homeTimer); }, { passive: true });
+  });
+
+  /* App shortcuts */
+  $("app-spotify").addEventListener("click", function () { open("spotify://"); });
+  $("app-youtube").addEventListener("click", function () { open("youtube://"); });
+  $("app-xhs").addEventListener("click", function () { open("xhsdiscover://home/explore"); });
+  $("app-gmaps").addEventListener("click", function () { open("comgooglemaps://"); });
 
   /* Network status */
   function net() { $("net").textContent = "网络：" + (navigator.onLine ? "在线" : "离线"); }
@@ -145,7 +238,7 @@
   window.addEventListener("online", net);
   window.addEventListener("offline", net);
 
-  /* Battery: iPad Safari usually does not expose this; show only if available */
+  /* Battery: iPad Safari usually does not expose this */
   if (navigator.getBattery) {
     navigator.getBattery().then(function (b) {
       function upd() {
@@ -158,7 +251,7 @@
     $("batt").textContent = "电池：看状态栏";
   }
 
-  /* GPS speed: tap the speed card to start (needs location permission once) */
+  /* GPS speed: tap the speed card to start */
   var watching = false;
   $("status").addEventListener("click", function () {
     if (watching || !navigator.geolocation) return;
@@ -176,7 +269,7 @@
     }, { enableHighAccuracy: true, maximumAge: 1000 });
   });
 
-  /* Keep screen awake while dashboard is in front (best effort; Auto-Lock=Never is the real fix) */
+  /* Keep screen awake while in front (best effort) */
   function wake() {
     if (navigator.wakeLock && document.visibilityState === "visible") {
       navigator.wakeLock.request("screen").catch(function () {});
