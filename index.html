@@ -51,10 +51,27 @@
   #compass { width:104px; height:104px; }
   #heading { font-size:22px; font-weight:500; }
   #coords { font-size:14px; color:#8b949e; font-variant-numeric:tabular-nums; }
-  #right { display:grid; grid-template-rows: 1fr 1fr 1fr; gap:14px; min-height:0; min-width:0; }
-  button.tile { border:1px solid #23282f; border-radius:20px; background:#111418; color:#fff;
-    text-align:left; padding:16px 18px; cursor:pointer; font-family:inherit; width:100%; height:100%;
-    min-width:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  #right { display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+  #map-panel { position:relative; flex:1; min-height:0; border:1px solid #23282f;
+    border-radius:20px; overflow:hidden; background:#0d1117; touch-action:none; }
+  #map-tiles { position:absolute; inset:0; }
+  #map-tiles img { position:absolute; width:256px; height:256px; }
+  #map-marker { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px;
+    pointer-events:none; display:none; }
+  .map-btn { position:absolute; z-index:5; width:48px; height:48px; border-radius:14px;
+    border:1px solid #2d333b; background:rgba(13,17,23,.88); color:#fff;
+    font-size:24px; font-family:inherit; cursor:pointer; }
+  #map-zoom-in { right:12px; top:12px; }
+  #map-zoom-out { right:12px; top:68px; }
+  #map-follow { right:12px; bottom:12px; font-size:22px; }
+  #map-follow.on { background:#0a84ff; border-color:#0a84ff; }
+  #map-attr { position:absolute; left:10px; bottom:8px; z-index:5; font-size:11px;
+    color:#c9d1d9; background:rgba(13,17,23,.7); padding:2px 7px; border-radius:6px; }
+  #icon-rows { display:flex; flex-direction:column; gap:12px; }
+  .icon-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+  button.tile { border:1px solid #23282f; border-radius:16px; background:#111418; color:#fff;
+    padding:10px; cursor:pointer; font-family:inherit; width:100%;
+    min-width:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
   button.tile:active { background:#1b2129; }
   .tile .big { font-size:24px; font-weight:500; margin-top:6px; overflow-wrap:break-word; }
   .tile .sub { font-size:15px; color:#8b949e; margin-top:4px; }
@@ -62,7 +79,7 @@
   .row4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; min-height:0; min-width:0; }
   .row4 .big { font-size:21px; }
   .icon { line-height:0; }
-  .icon svg { width:46px; height:46px; }
+  .icon svg { width:44px; height:44px; display:block; }
   #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
     background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
     padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
@@ -81,7 +98,8 @@
     #status { padding-top:10px; }
     #speed { font-size:64px; }
     #compass { width:84px; height:84px; }
-    #right { grid-template-rows:auto auto auto; gap:12px; align-content:start; }
+    #right { gap:10px; }
+    #map-panel { min-height:300px; }
     .row3, .row4 { gap:12px; }
     button.tile { padding:13px 15px; border-radius:18px; }
     .tile .big { font-size:22px; }
@@ -141,73 +159,57 @@
   </section>
 
   <section id="right">
-    <div class="row4">
+    <div id="map-panel">
+      <div id="map-tiles"></div>
+      <svg id="map-marker" viewBox="0 0 34 34">
+        <path d="M17 1 L24 26 L17 21 L10 26Z" fill="#0a84ff" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <button class="map-btn" id="map-zoom-in">+</button>
+      <button class="map-btn" id="map-zoom-out">−</button>
+      <button class="map-btn on" id="map-follow" title="Follow position">◎</button>
+      <div id="map-attr">© OpenStreetMap contributors</div>
+    </div>
+    <div id="icon-rows">
+      <div class="icon-row">
       <button class="tile" id="app-organic">
         <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1f7a3d"/><path d="M8 36 L19 18 L26 28 L31 21 L41 36 Z" fill="#fff"/><circle cx="34" cy="14" r="5" fill="#ffd23f"/></svg></div>
-        <div class="big">Organic Maps</div>
-        <div class="sub">Offline navigation</div>
       </button>
       <button class="tile" id="app-gmaps">
         <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 44 C24 44 9 29 9 18 A15 15 0 1 1 39 18 C39 29 24 44 24 44Z" fill="#ea4335"/><path d="M24 44 C24 44 9 29 9 18 A15 15 0 0 1 24 3 L24 44Z" fill="#fbbc04" opacity=".85"/><circle cx="24" cy="18" r="7" fill="#4285f4"/><circle cx="24" cy="18" r="3.2" fill="#fff"/></svg></div>
-        <div class="big">Google Maps</div>
-        <div class="sub">Online navigation</div>
       </button>
       <button class="tile" id="app-amaps">
         <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#e8f3e8"/><path d="M0 34 L16 26 L32 33 L48 25 L48 48 L0 48Z" fill="#7ed321"/><path d="M6 48 C16 34 20 26 42 6" stroke="#fff" stroke-width="5" fill="none"/><path d="M33 30 C33 30 25 22 25 16 A8 8 0 1 1 41 16 C41 22 33 30 33 30Z" fill="#ff3b30"/><circle cx="33" cy="16" r="3" fill="#fff"/></svg></div>
-        <div class="big">Apple Maps</div>
-        <div class="sub">Apple navigation</div>
       </button>
       <button class="tile" id="app-waze">
         <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#33ccff"/><path d="M24 7 a15 13.5 0 1 1 -10.6 24.6 L11 38 l6.8-2.4 A15 13.5 0 1 0 24 7Z" fill="#fff"/><circle cx="18" cy="20" r="2.6" fill="#111"/><circle cx="30" cy="20" r="2.6" fill="#111"/><path d="M17.5 27 Q24 33 30.5 27" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="17" cy="40" r="3.4" fill="#111"/><circle cx="32" cy="40" r="3.4" fill="#111"/></svg></div>
-        <div class="big">Waze</div>
-        <div class="sub">Live traffic</div>
       </button>
-    </div>
-
-    <div class="row4">
       <button class="tile" id="app-spotify">
         <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1db954"/><path d="M13 19 Q24 14 36 19 M14 25 Q24 20 35 25 M16 31 Q24 27 33 31" stroke="#111" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></div>
-        <div class="big">Spotify</div>
-        <div class="sub">Music</div>
       </button>
       <button class="tile" id="app-youtube">
         <div class="icon"><svg viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="28" rx="8" fill="#ff0033"/><path d="M20 17 L33 24 L20 31Z" fill="#fff"/></svg></div>
-        <div class="big">YouTube</div>
-        <div class="sub">Video</div>
       </button>
+      </div>
+      <div class="icon-row">
       <button class="tile" id="app-xhs">
         <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#ff2442"/><text x="24" y="30" font-family="Arial" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">RED</text></svg></div>
-        <div class="big">Xiaohongshu</div>
-        <div class="sub">Explore</div>
       </button>
       <button class="tile" id="app-gmail">
         <div class="icon"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="4" fill="#fff"/><path d="M4 14 L24 29 L44 14" stroke="#ea4335" stroke-width="4" fill="none"/><path d="M4 38 L4 14 L14 22 L14 38Z" fill="#4285f4"/><path d="M44 38 L44 14 L34 22 L34 38Z" fill="#34a853"/><path d="M14 38 L24 30 L34 38Z" fill="#fbbc04"/></svg></div>
-        <div class="big">Gmail</div>
-        <div class="sub">Email</div>
       </button>
-    </div>
-
-    <div class="row4">
       <button class="tile" id="app-muse">
         <div class="icon"><svg viewBox="0 0 48 48"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#mg)"/><path d="M24 9 L27 21 L39 24 L27 27 L24 39 L21 27 L9 24 L21 21Z" fill="#fff"/></svg></div>
-        <div class="big">Muse</div>
-        <div class="sub">Meta AI agent</div>
       </button>
       <button class="tile" id="app-grok">
         <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#111" stroke="#444"/><path d="M14 12 L34 36 M34 12 L25 23 M19 29 L14 36" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
-        <div class="big">Grok</div>
-        <div class="sub">xAI</div>
       </button>
       <button class="tile" id="app-chatgpt">
         <div class="icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#10a37f"/><path d="M24 13 L33 18 L33 29 L24 35 L15 29 L15 18Z M24 13 L24 24 M15 18 L24 24 L33 18 M24 24 L24 35" stroke="#fff" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg></div>
-        <div class="big">ChatGPT</div>
-        <div class="sub">OpenAI</div>
       </button>
       <button class="tile" id="app-gemini">
         <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 4 C26 16 32 22 44 24 C32 26 26 32 24 44 C22 32 16 26 4 24 C16 22 22 16 24 4Z" fill="#4796e3"/></svg></div>
-        <div class="big">Gemini</div>
-        <div class="sub">Google AI</div>
       </button>
+      </div>
     </div>
   </section>
 </div>
@@ -392,6 +394,9 @@
   var CARDINAL = ["N","NE","E","SE","S","SW","W","NW"];
   function setHeading(deg) {
     deg = ((deg % 360) + 360) % 360;
+    lastHeading = deg;
+    var mk = $("map-marker");
+    if (mk) mk.style.transform = "rotate(" + deg + "deg)";
     $("dial").setAttribute("transform", "rotate(" + (-deg) + " 50 50)");
     $("heading").textContent = Math.round(deg) + "° " +
       CARDINAL[Math.round(deg / 45) % 8];
@@ -414,6 +419,96 @@
       listen();
     }
   }
+
+  /* Map panel: OpenStreetMap tiles, cached by the service worker so
+     viewed areas keep working offline. Position follows GPS. */
+  var mapLat = 45.4765, mapLon = -75.7013, mapZoom = 14;
+  var mapFollow = true, lastPos = null, lastHeading = 0;
+  function lonToX(lon, z) { return (lon + 180) / 360 * Math.pow(2, z) * 256; }
+  function latToY(lat, z) {
+    var r = lat * Math.PI / 180;
+    return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 *
+      Math.pow(2, z) * 256;
+  }
+  function xToLon(x, z) { return x / (Math.pow(2, z) * 256) * 360 - 180; }
+  function yToLat(y, z) {
+    var n = Math.PI - 2 * Math.PI * y / (Math.pow(2, z) * 256);
+    return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+  function renderMap() {
+    var panel = $("map-panel"), box = $("map-tiles");
+    if (!panel || !box) return;
+    var w = panel.clientWidth, h = panel.clientHeight;
+    if (!w || !h) return;
+    var cx = lonToX(mapLon, mapZoom), cy = latToY(mapLat, mapZoom);
+    var x0 = Math.floor((cx - w / 2) / 256), x1 = Math.floor((cx + w / 2) / 256);
+    var y0 = Math.floor((cy - h / 2) / 256), y1 = Math.floor((cy + h / 2) / 256);
+    var max = Math.pow(2, mapZoom);
+    var html = "";
+    for (var tx = x0; tx <= x1; tx++) {
+      for (var ty = y0; ty <= y1; ty++) {
+        if (ty < 0 || ty >= max) continue;
+        var wx = ((tx % max) + max) % max;
+        html += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' +
+          mapZoom + "/" + wx + "/" + ty + '.png" style="left:' +
+          Math.round(tx * 256 - (cx - w / 2)) + "px;top:" +
+          Math.round(ty * 256 - (cy - h / 2)) + 'px">';
+      }
+    }
+    box.innerHTML = html;
+    var mk = $("map-marker");
+    if (lastPos) {
+      mk.style.display = "block";
+      mk.style.left = (lonToX(lastPos.lon, mapZoom) - (cx - w / 2)) + "px";
+      mk.style.top = (latToY(lastPos.lat, mapZoom) - (cy - h / 2)) + "px";
+      mk.style.transform = "rotate(" + lastHeading + "deg)";
+    }
+  }
+  function setFollow(on) {
+    mapFollow = on;
+    $("map-follow").className = "map-btn" + (on ? " on" : "");
+    if (on && lastPos) { mapLat = lastPos.lat; mapLon = lastPos.lon; renderMap(); }
+  }
+  $("map-zoom-in").addEventListener("click", function () {
+    if (mapZoom < 18) { mapZoom++; renderMap(); }
+  });
+  $("map-zoom-out").addEventListener("click", function () {
+    if (mapZoom > 3) { mapZoom--; renderMap(); }
+  });
+  $("map-follow").addEventListener("click", function () { setFollow(!mapFollow); });
+  (function () {
+    var panel = $("map-panel"), pointers = {}, lastDist = 0;
+    panel.addEventListener("pointerdown", function (e) {
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      panel.setPointerCapture(e.pointerId);
+    });
+    panel.addEventListener("pointermove", function (e) {
+      var prev = pointers[e.pointerId];
+      if (!prev) return;
+      var ids = Object.keys(pointers);
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (ids.length === 2) {
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastDist && Math.abs(d - lastDist) > 40) {
+          mapZoom = Math.max(3, Math.min(18, mapZoom + (d > lastDist ? 1 : -1)));
+          lastDist = d; renderMap();
+        } else if (!lastDist) lastDist = d;
+        return;
+      }
+      var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      if (!dx && !dy) return;
+      setFollow(false);
+      var cx = lonToX(mapLon, mapZoom) - dx, cy = latToY(mapLat, mapZoom) - dy;
+      mapLon = xToLon(cx, mapZoom); mapLat = yToLat(cy, mapZoom);
+      renderMap();
+    });
+    function up(e) { delete pointers[e.pointerId]; lastDist = 0; }
+    panel.addEventListener("pointerup", up);
+    panel.addEventListener("pointercancel", up);
+  })();
+  window.addEventListener("resize", renderMap);
+  renderMap();
   /* GPS speed: tap the speed card to start */
   var watching = false;
   $("status").addEventListener("click", function () {
@@ -425,6 +520,9 @@
       $("gps").textContent = "GPS: locked";
       $("coords").textContent =
         p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5);
+      lastPos = { lat: p.coords.latitude, lon: p.coords.longitude };
+      if (mapFollow) { mapLat = lastPos.lat; mapLon = lastPos.lon; }
+      renderMap();
       if (p.coords.heading !== null && p.coords.heading !== undefined &&
           !isNaN(p.coords.heading) && p.coords.speed > 1) {
         setHeading(p.coords.heading);
