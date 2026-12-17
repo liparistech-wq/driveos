@@ -83,6 +83,33 @@
   #hint { position:fixed; left:50%; transform:translateX(-50%); bottom:14px;
     background:#1b2129; border:1px solid #2d333b; color:#c9d1d9; border-radius:999px;
     padding:10px 20px; font-size:16px; display:none; white-space:nowrap; }
+
+  /* Compact layout for short viewports (browser chrome visible) */
+  @media (max-height:720px) and (orientation:landscape) {
+    #app { padding:12px; gap:12px; }
+    .card { padding:16px; }
+    #left { gap:8px; }
+    #clock { font-size:11vh; }
+    #date { font-size:19px; }
+    #weather { padding-top:10px; }
+    #temp { font-size:46px; }
+    #w-icon svg { width:42px; height:42px; }
+    #wdesc { font-size:18px; }
+    #w-meta { font-size:14px; }
+    #forecast { margin-top:10px; }
+    .fc { padding:7px 4px; }
+    .fc svg { width:24px; height:24px; }
+    #status { padding-top:10px; }
+    #speed { font-size:68px; }
+    #compass { width:72px; height:72px; }
+    #heading { font-size:17px; }
+    #coords { font-size:12px; }
+    #right, #icon-rows, .icon-row { gap:8px; }
+    button.tile { padding:6px; border-radius:13px; }
+    .icon svg { width:34px; height:34px; }
+    .map-btn { width:42px; height:42px; }
+    #map-zoom-out { top:62px; }
+  }
   @media (orientation:portrait) {
     #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; gap:12px; padding:16px; }
     #left { gap:8px; padding:18px; }
