@@ -33,6 +33,8 @@
   #temp { font-size:64px; font-weight:300; line-height:1; }
   #wdesc { font-size:21px; color:#c9d1d9; }
   #w-meta { font-size:16px; color:#8b949e; margin-top:6px; }
+  #w-icon { line-height:0; } #w-icon svg { width:58px; height:58px; }
+  .fc svg { width:32px; height:32px; }
   #forecast { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px; }
   .fc { background:#0d1117; border:1px solid #23282f; border-radius:14px;
     padding:10px 6px; text-align:center; }
@@ -102,6 +104,7 @@
     <div id="weather" title="Tap to refresh weather">
       <div class="label">WEATHER</div>
       <div id="w-now">
+        <div id="w-icon"></div>
         <div id="temp">--°</div>
         <div id="wdesc">Loading…</div>
       </div>
@@ -155,7 +158,7 @@
         <div class="sub">Apple navigation</div>
       </button>
       <button class="tile" id="app-waze">
-        <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 4 A18 18 0 1 1 10 37 L7 44 L16 41 A18 18 0 1 0 24 4Z" fill="#33ccff"/><circle cx="17" cy="21" r="3" fill="#111"/><circle cx="31" cy="21" r="3" fill="#111"/><path d="M16 30 Q24 37 32 30" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#33ccff"/><path d="M24 7 a15 13.5 0 1 1 -10.6 24.6 L11 38 l6.8-2.4 A15 13.5 0 1 0 24 7Z" fill="#fff"/><circle cx="18" cy="20" r="2.6" fill="#111"/><circle cx="30" cy="20" r="2.6" fill="#111"/><path d="M17.5 27 Q24 33 30.5 27" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="17" cy="40" r="3.4" fill="#111"/><circle cx="32" cy="40" r="3.4" fill="#111"/></svg></div>
         <div class="big">Waze</div>
         <div class="sub">Live traffic</div>
       </button>
@@ -240,11 +243,56 @@
     80:"Light showers",81:"Showers",82:"Violent showers",85:"Snow showers",86:"Snow showers",
     95:"Thunderstorm",96:"Thunderstorm, hail",99:"Thunderstorm, hail"
   };
+
+  function wxIcon(code) {
+    var cloud = function (fill, dy) {
+      dy = dy || 0;
+      return '<g fill="' + fill + '" transform="translate(0,' + dy + ')">' +
+        '<circle cx="18" cy="30" r="8"/><circle cx="29" cy="24" r="10"/>' +
+        '<rect x="12" y="28" width="27" height="9" rx="4.5"/></g>';
+    };
+    var sun = function (cx, cy, r) {
+      var rays = "";
+      for (var i = 0; i < 8; i++) {
+        var a = i * Math.PI / 4;
+        rays += '<line x1="' + (cx + Math.cos(a) * (r + 2.5)).toFixed(1) +
+          '" y1="' + (cy + Math.sin(a) * (r + 2.5)).toFixed(1) +
+          '" x2="' + (cx + Math.cos(a) * (r + 6)).toFixed(1) +
+          '" y2="' + (cy + Math.sin(a) * (r + 6)).toFixed(1) + '"/>';
+      }
+      return '<g stroke="#ffd23f" stroke-width="3" stroke-linecap="round">' + rays +
+        '</g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffd23f"/>';
+    };
+    var body;
+    if (code === 0) body = sun(24, 24, 10);
+    else if (code === 1) body = sun(18, 17, 7) + cloud("#dfe7ee", 4);
+    else if (code === 2) body = sun(16, 15, 6) + cloud("#c9d4de", 3);
+    else if (code === 3) body = cloud("#9aa7b4", -2) + cloud("#c9d4de", 5);
+    else if (code === 45 || code === 48)
+      body = cloud("#c9d4de", -4) +
+        '<g stroke="#8b949e" stroke-width="3" stroke-linecap="round">' +
+        '<line x1="13" y1="39" x2="35" y2="39"/><line x1="17" y1="45" x2="31" y2="45"/></g>';
+    else if (code >= 95)
+      body = cloud("#9aa7b4", -4) +
+        '<path d="M26 30 L19 43 L24.5 43 L22 48 L31 36 L25.5 36Z" fill="#ffd23f"/>';
+    else if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+      body = cloud("#dfe7ee", -4) +
+        '<g fill="#a5d8ff"><circle cx="16" cy="41" r="2.4"/><circle cx="24" cy="45" r="2.4"/>' +
+        '<circle cx="32" cy="41" r="2.4"/></g>';
+    else if (code >= 51)
+      body = cloud("#9aa7b4", -4) +
+        '<g stroke="#4dabf7" stroke-width="3" stroke-linecap="round">' +
+        '<line x1="16" y1="38" x2="14" y2="44"/><line x1="24" y1="38" x2="22" y2="44"/>' +
+        '<line x1="32" y1="38" x2="30" y2="44"/></g>';
+    else body = cloud("#c9d4de", 0);
+    return '<svg viewBox="0 0 48 48">' + body + '</svg>';
+  }
   var wxLat = 45.4765, wxLon = -75.7013, wxPlace = "Gatineau"; /* default */
   function renderWeather(data, place, ts) {
     var cur = data.current, daily = data.daily;
     $("temp").textContent = Math.round(cur.temperature_2m) + "°C";
-    $("wdesc").textContent = (WCODE[cur.weather_code] || "—") + " · " + place;
+    $("w-icon").innerHTML = wxIcon(cur.weather_code);
+    $("wdesc").textContent = place;
     var t = new Date(ts);
     $("w-meta").textContent =
       "Feels like " + Math.round(cur.apparent_temperature) + "° · Wind " +
@@ -255,7 +303,7 @@
     for (var i = 0; i < daily.time.length; i++) {
       var d = new Date(daily.time[i] + "T12:00:00");
       html += '<div class="fc"><div class="d">' + (i === 0 ? "Today" : WSHORT[d.getDay()]) +
-        '</div><div class="c">' + (WCODE[daily.weather_code[i]] || "—") +
+        '</div><div class="c">' + wxIcon(daily.weather_code[i]) +
         '</div><div class="t">' + Math.round(daily.temperature_2m_max[i]) + "° <span>" +
         Math.round(daily.temperature_2m_min[i]) + "°</span></div></div>";
     }
