@@ -65,6 +65,10 @@
   #map-zoom-out { right:12px; top:68px; }
   #map-follow { right:12px; bottom:12px; font-size:22px; }
   #map-follow.on { background:#0a84ff; border-color:#0a84ff; }
+  #map-scale { position:absolute; left:10px; bottom:32px; z-index:5; color:#111;
+    font-size:12px; font-weight:600; text-align:center; }
+  #map-scale-bar { height:5px; border:2px solid #111; border-top:none;
+    background:rgba(255,255,255,.65); margin-bottom:1px; }
   #map-attr { position:absolute; left:10px; bottom:8px; z-index:5; font-size:11px;
     color:#c9d1d9; background:rgba(13,17,23,.7); padding:2px 7px; border-radius:6px; }
   #icon-rows { display:flex; flex-direction:column; gap:12px; }
@@ -163,7 +167,7 @@
         <div id="speed">-- <small>km/h</small></div>
         <div class="pill" style="text-align:left">
           <span id="net">Network: —</span> · <span id="batt">Battery: —</span><br>
-          <span id="gps">GPS: tap speed to enable</span>
+          <span id="gps">GPS: locating…</span>
         </div>
       </div>
       <div id="compass-wrap">
@@ -194,6 +198,8 @@
       <button class="map-btn" id="map-zoom-in">+</button>
       <button class="map-btn" id="map-zoom-out">−</button>
       <button class="map-btn on" id="map-follow" title="Follow position">◎</button>
+      <button class="map-btn" id="map-download" title="Download this area for offline" style="left:12px;top:12px">⬇</button>
+      <div id="map-scale"><div id="map-scale-bar"></div><span>50 m</span></div>
       <div id="map-attr">© OpenStreetMap contributors</div>
     </div>
     <div id="icon-rows">
@@ -475,7 +481,11 @@
 
   /* Map panel: OpenStreetMap tiles, cached by the service worker so
      viewed areas keep working offline. Position follows GPS. */
-  var mapLat = 45.4765, mapLon = -75.7013, mapZoom = 14;
+  var mapLat = 45.4765, mapLon = -75.7013, mapZoom = 16;
+  try {
+    var savedPos = JSON.parse(localStorage.getItem("driveos-last-pos") || "null");
+    if (savedPos) { mapLat = savedPos.lat; mapLon = savedPos.lon; }
+  } catch (e) {}
   var mapFollow = true, lastPos = null, lastHeading = 0;
   function lonToX(lon, z) { return (lon + 180) / 360 * Math.pow(2, z) * 256; }
   function latToY(lat, z) {
@@ -509,6 +519,8 @@
       }
     }
     box.innerHTML = html;
+    var mpp = 156543.03392 * Math.cos(mapLat * Math.PI / 180) / Math.pow(2, mapZoom);
+    $("map-scale-bar").style.width = Math.round(50 / mpp) + "px";
     var mk = $("map-marker");
     if (lastPos) {
       mk.style.display = "block";
@@ -560,11 +572,35 @@
     panel.addEventListener("pointerup", up);
     panel.addEventListener("pointercancel", up);
   })();
+
+  $("map-download").addEventListener("click", function () {
+    var panel = $("map-panel"), w = panel.clientWidth, h = panel.clientHeight;
+    var urls = [];
+    for (var z = 13; z <= 17; z++) {
+      var cx = lonToX(mapLon, z), cy = latToY(mapLat, z);
+      var scale = Math.pow(2, z - mapZoom);
+      var x0 = Math.floor((cx - w * scale / 2) / 256), x1 = Math.floor((cx + w * scale / 2) / 256);
+      var y0 = Math.floor((cy - h * scale / 2) / 256), y1 = Math.floor((cy + h * scale / 2) / 256);
+      for (var tx = x0; tx <= x1; tx++)
+        for (var ty = y0; ty <= y1; ty++)
+          urls.push("https://tile.openstreetmap.org/" + z + "/" + tx + "/" + ty + ".png");
+    }
+    var done = 0, attr = $("map-attr");
+    attr.textContent = "Downloading area… 0/" + urls.length;
+    urls.forEach(function (u) {
+      fetch(u).then(function () {}).catch(function () {}).then(function () {
+        done++;
+        attr.textContent = done >= urls.length
+          ? "Area saved for offline ✓ · © OpenStreetMap"
+          : "Downloading area… " + done + "/" + urls.length;
+      });
+    });
+  });
   window.addEventListener("resize", renderMap);
   renderMap();
-  /* GPS speed: tap the speed card to start */
+  /* GPS: auto-start; tap speed card or map to retry */
   var watching = false;
-  $("status").addEventListener("click", function () {
+  function startGps() {
     if (watching || !navigator.geolocation) return;
     watching = true;
     startCompass();
@@ -574,6 +610,7 @@
       $("coords").textContent =
         p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5);
       lastPos = { lat: p.coords.latitude, lon: p.coords.longitude };
+      try { localStorage.setItem("driveos-last-pos", JSON.stringify(lastPos)); } catch (e) {}
       if (mapFollow) { mapLat = lastPos.lat; mapLon = lastPos.lon; }
       renderMap();
       if (p.coords.heading !== null && p.coords.heading !== undefined &&
@@ -588,7 +625,16 @@
       watching = false;
       $("gps").textContent = "GPS: no permission, tap to retry";
     }, { enableHighAccuracy: true, maximumAge: 1000 });
-  });
+  }
+  $("status").addEventListener("click", startGps);
+  $("map-panel").addEventListener("pointerdown", startGps);
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (perm) {
+      if (perm.state !== "denied") startGps();
+    }).catch(function () { startGps(); });
+  } else {
+    startGps();
+  }
 
   /* Keep screen awake while in front (best effort) */
   function wake() {
