@@ -198,7 +198,6 @@
       <button class="map-btn" id="map-zoom-in">+</button>
       <button class="map-btn" id="map-zoom-out">−</button>
       <button class="map-btn on" id="map-follow" title="Follow position">◎</button>
-      <button class="map-btn" id="map-download" title="Download this area for offline" style="left:12px;top:12px">⬇</button>
       <div id="map-scale"><div id="map-scale-bar"></div><span>50 m</span></div>
       <div id="map-attr">© OpenStreetMap contributors</div>
     </div>
@@ -573,29 +572,6 @@
     panel.addEventListener("pointercancel", up);
   })();
 
-  $("map-download").addEventListener("click", function () {
-    var panel = $("map-panel"), w = panel.clientWidth, h = panel.clientHeight;
-    var urls = [];
-    for (var z = 13; z <= 17; z++) {
-      var cx = lonToX(mapLon, z), cy = latToY(mapLat, z);
-      var scale = Math.pow(2, z - mapZoom);
-      var x0 = Math.floor((cx - w * scale / 2) / 256), x1 = Math.floor((cx + w * scale / 2) / 256);
-      var y0 = Math.floor((cy - h * scale / 2) / 256), y1 = Math.floor((cy + h * scale / 2) / 256);
-      for (var tx = x0; tx <= x1; tx++)
-        for (var ty = y0; ty <= y1; ty++)
-          urls.push("https://tile.openstreetmap.org/" + z + "/" + tx + "/" + ty + ".png");
-    }
-    var done = 0, attr = $("map-attr");
-    attr.textContent = "Downloading area… 0/" + urls.length;
-    urls.forEach(function (u) {
-      fetch(u).then(function () {}).catch(function () {}).then(function () {
-        done++;
-        attr.textContent = done >= urls.length
-          ? "Area saved for offline ✓ · © OpenStreetMap"
-          : "Downloading area… " + done + "/" + urls.length;
-      });
-    });
-  });
   window.addEventListener("resize", renderMap);
   renderMap();
   /* GPS: auto-start; tap speed card or map to retry */
