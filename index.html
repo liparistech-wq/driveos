@@ -114,6 +114,39 @@
     .map-btn { width:42px; height:42px; }
     #map-zoom-out { top:62px; }
   }
+  body.theme-navy { background:#0a1128; }
+  body.theme-navy .card, body.theme-navy button.tile { background:#101c3f; border-color:#1e2c5a; }
+  body.theme-navy .fc { background:#0d1734; border-color:#1e2c5a; }
+  body.theme-light { background:#e8ebef; color:#111; }
+  body.theme-light .card, body.theme-light button.tile { background:#fff; border-color:#d4d9e0; color:#111; }
+  body.theme-light .fc { background:#f2f4f7; border-color:#d4d9e0; }
+  body.theme-light #date, body.theme-light #wdesc { color:#333; }
+  body.theme-light .label, body.theme-light .brand, body.theme-light #w-meta,
+  body.theme-light .pill, body.theme-light #coords, body.theme-light .fc .d { color:#667; }
+  #maint { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .maint-card { background:#111418; border:1px solid #23282f; border-radius:16px;
+    padding:10px 14px; cursor:pointer; min-width:0; }
+  body.theme-navy .maint-card { background:#101c3f; border-color:#1e2c5a; }
+  body.theme-light .maint-card { background:#fff; border-color:#d4d9e0; }
+  .maint-card .m-label { font-size:12px; letter-spacing:.12em; color:#8b949e; font-weight:600; }
+  .maint-card .m-value { font-size:21px; font-weight:500; margin-top:2px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .maint-card.due-soon .m-value { color:#ffb340; }
+  .maint-card.overdue .m-value { color:#ff453a; }
+  #map-speed { position:absolute; left:12px; bottom:56px; z-index:5; width:76px; height:76px;
+    border-radius:50%; background:rgba(13,17,23,.88); border:3px solid #0a84ff; color:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #map-speed b { font-size:30px; font-weight:500; line-height:1; }
+  #map-speed span { font-size:11px; color:#8b949e; }
+  #theme-btn { position:absolute; right:12px; top:124px; }
+  @media (max-height:720px) and (orientation:landscape) {
+    #maint { gap:8px; }
+    .maint-card { padding:7px 10px; }
+    .maint-card .m-value { font-size:17px; }
+    #map-speed { width:60px; height:60px; bottom:48px; }
+    #map-speed b { font-size:23px; }
+    #theme-btn { top:116px; }
+  }
   @media (orientation:portrait) {
     #app { grid-template-columns:1fr; grid-template-rows:auto 1fr; gap:12px; padding:16px; }
     #left { gap:8px; padding:18px; }
@@ -198,6 +231,8 @@
       <button class="map-btn" id="map-zoom-in">+</button>
       <button class="map-btn" id="map-zoom-out">−</button>
       <button class="map-btn on" id="map-follow" title="Follow position">◎</button>
+      <button class="map-btn" id="theme-btn" title="Theme">◐</button>
+      <div id="map-speed"><b id="map-speed-val">0</b><span>km/h</span></div>
       <div id="map-scale"><div id="map-scale-bar"></div><span>50 m</span></div>
       <div id="map-attr">© OpenStreetMap contributors</div>
     </div>
@@ -262,6 +297,11 @@
         <div class="icon"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#07c160"/><path d="M19 11 a11 9.5 0 1 1 -6.8 17.3 L9 32 l1.7-5.2 A11 9.5 0 0 1 19 11Z" fill="#fff"/><circle cx="15" cy="19" r="1.8" fill="#07c160"/><circle cx="23" cy="19" r="1.8" fill="#07c160"/><path d="M32 22 a9.5 8 0 1 1 -5.8 14.6 L23.5 40 l1.4-4.4 A9.5 8 0 0 1 32 22Z" fill="#d9f2e3"/><circle cx="28.5" cy="29" r="1.5" fill="#07c160"/><circle cx="35.5" cy="29" r="1.5" fill="#07c160"/></svg></div>
       </button>
       </div>
+    </div>
+    <div id="maint">
+      <div class="maint-card" id="maint-oil"><div class="m-label">OIL CHANGE</div><div class="m-value">Tap to set</div></div>
+      <div class="maint-card" id="maint-insurance"><div class="m-label">INSURANCE</div><div class="m-value">Tap to set</div></div>
+      <div class="maint-card" id="maint-service"><div class="m-label">SERVICE</div><div class="m-value">Tap to set</div></div>
     </div>
   </section>
 </div>
@@ -574,6 +614,63 @@
 
   window.addEventListener("resize", renderMap);
   renderMap();
+
+  /* Themes: dark / navy / light (StradaOS-inspired) */
+  var THEMES = ["", "theme-navy", "theme-light"];
+  var themeIdx = 0;
+  try { themeIdx = parseInt(localStorage.getItem("driveos-theme") || "0", 10) || 0; } catch (e) {}
+  function applyTheme() {
+    document.body.className = THEMES[themeIdx % THEMES.length];
+    try { localStorage.setItem("driveos-theme", String(themeIdx)); } catch (e) {}
+  }
+  applyTheme();
+  $("theme-btn").addEventListener("click", function () { themeIdx++; applyTheme(); });
+
+  /* Maintenance reminders: tap a card to set due km or date */
+  function maintData() {
+    try { return JSON.parse(localStorage.getItem("driveos-maint") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function renderMaint() {
+    var d = maintData();
+    [["oil", "maint-oil"], ["insurance", "maint-insurance"], ["service", "maint-service"]]
+    .forEach(function (pair) {
+      var card = $(pair[1]), val = card.querySelector(".m-value");
+      var item = d[pair[0]];
+      card.className = "maint-card";
+      if (!item) { val.textContent = "Tap to set"; return; }
+      if (item.km) {
+        var left = item.km - (d.odometer || 0);
+        val.textContent = left >= 0 ? left.toLocaleString() + " km left"
+                                    : Math.abs(left).toLocaleString() + " km over";
+        if (left < 0) card.className += " overdue";
+        else if (left < 1000) card.className += " due-soon";
+      } else if (item.date) {
+        var days = Math.ceil((new Date(item.date + "T12:00:00") - new Date()) / 86400000);
+        val.textContent = days >= 0 ? days + " days left" : Math.abs(days) + " days over";
+        if (days < 0) card.className += " overdue";
+        else if (days < 30) card.className += " due-soon";
+      }
+    });
+  }
+  function editMaint(key) {
+    var d = maintData();
+    var odo = prompt("Current odometer (km), blank to skip:", d.odometer || "");
+    if (odo) d.odometer = parseInt(odo.replace(/[^0-9]/g, ""), 10) || d.odometer;
+    var input = prompt("Due at odometer km (e.g. 246104) OR date (YYYY-MM-DD):",
+      d[key] ? (d[key].km || d[key].date || "") : "");
+    if (input === null) return;
+    input = input.trim();
+    if (!input) delete d[key];
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(input)) d[key] = { date: input };
+    else d[key] = { km: parseInt(input.replace(/[^0-9]/g, ""), 10) };
+    try { localStorage.setItem("driveos-maint", JSON.stringify(d)); } catch (e) {}
+    renderMaint();
+  }
+  $("maint-oil").addEventListener("click", function () { editMaint("oil"); });
+  $("maint-insurance").addEventListener("click", function () { editMaint("insurance"); });
+  $("maint-service").addEventListener("click", function () { editMaint("service"); });
+  renderMaint();
   /* GPS: auto-start; tap speed card or map to retry */
   var watching = false;
   function startGps() {
@@ -594,9 +691,9 @@
         setHeading(p.coords.heading);
       }
       var v = p.coords.speed;
-      $("speed").innerHTML = (v === null || v === undefined || v < 0)
-        ? "0 <small>km/h</small>"
-        : Math.round(v * 3.6) + " <small>km/h</small>";
+      var kmh = (v === null || v === undefined || v < 0) ? 0 : Math.round(v * 3.6);
+      $("speed").innerHTML = kmh + " <small>km/h</small>";
+      $("map-speed-val").textContent = kmh;
     }, function () {
       watching = false;
       $("gps").textContent = "GPS: no permission, tap to retry";
